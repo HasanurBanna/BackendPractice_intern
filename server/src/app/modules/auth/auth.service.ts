@@ -1,4 +1,5 @@
 import { prisma } from "../../../lib/prisma.ts";
+import { hashPassword } from "../../../shared/hashPassword.ts";
 import type { IUserLog, IUserReg } from "./auth.interface.ts";
 
 const userRegistration = async (data: IUserReg) => {
@@ -23,13 +24,13 @@ const userRegistration = async (data: IUserReg) => {
   }
 
   // Bcrypt Password
-  
+  const hashPass = await hashPassword(data.password);
 
   const user = await prisma.user.create({
     data: {
       name: data.name,
       email: data.email,
-      password: data.password,
+      password: hashPass,
       imageUrl: data.imageUrl,
     },
   });
@@ -44,16 +45,16 @@ const userLogin = async (data: IUserLog) => {
     },
   });
 
-  if(!existingGmail){
-     throw new Error("UnAthorized")
+  if (!existingGmail) {
+    throw new Error("UnAthorized");
   }
 
-  if(!data.email){
-    throw new Error("Enter your Email")
+  if (!data.email) {
+    throw new Error("Enter your Email");
   }
 
-  if(!data.password){
-    throw new Error("Enter your Password")
+  if (!data.password) {
+    throw new Error("Enter your Password");
   }
 };
 
