@@ -1,5 +1,5 @@
 import { prisma } from "../../../lib/prisma.ts";
-import { hashPassword } from "../../../shared/hashPassword.ts";
+import { comparePassword, hashPassword } from "../../../utils/hashPassword.ts";
 import type { IUserLog, IUserReg } from "./auth.interface.ts";
 
 const userRegistration = async (data: IUserReg) => {
@@ -39,15 +39,11 @@ const userRegistration = async (data: IUserReg) => {
 };
 
 const userLogin = async (data: IUserLog) => {
-  const existingGmail = await prisma.user.findUnique({
+  const user = await prisma.user.findUnique({
     where: {
       email: data.email,
     },
   });
-
-  if (!existingGmail) {
-    throw new Error("UnAthorized");
-  }
 
   if (!data.email) {
     throw new Error("Enter your Email");
@@ -56,6 +52,13 @@ const userLogin = async (data: IUserLog) => {
   if (!data.password) {
     throw new Error("Enter your Password");
   }
+
+  if (!user) {
+    throw new Error("UnAthorized");
+  }
+
+  // Chack Valid Password
+  const isValidPassword = await comparePassword(data.password, user.password);
 };
 
 export const authService = {
