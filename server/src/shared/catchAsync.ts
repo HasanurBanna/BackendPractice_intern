@@ -1,9 +1,9 @@
 import type { NextFunction, Request, Response, RequestHandler } from "express";
 
-const catchAsync = (fn: RequestHandler) => {
+const catchAsync = (fn: RequestHandler): RequestHandler => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
-      await fn(req, res, next);
+      await Promise.resolve(fn(req, res, next));
     } catch (error) {
       next(error);
     }
@@ -11,8 +11,6 @@ const catchAsync = (fn: RequestHandler) => {
 };
 
 export default catchAsync;
-
-
 
 // const catchAsync = (fn: RequestHandler) => {
 //   return async (req: Request, res: Response, next: NextFunction) => {

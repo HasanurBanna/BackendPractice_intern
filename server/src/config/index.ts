@@ -7,6 +7,7 @@ dotenv.config({
 
 const config = {
   port: process.env.PORT || 80000,
+  DEV: process.env.NODE_ENV || "",
 };
 
 export default config;

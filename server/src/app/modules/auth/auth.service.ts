@@ -1,26 +1,27 @@
+import { AppError } from "../../../errors/AppError.ts";
 import { prisma } from "../../../lib/prisma.ts";
 import { comparePassword, hashPassword } from "../../../utils/hashPassword.ts";
 import type { IUserLog, IUserReg } from "./auth.interface.ts";
 
 const userRegistration = async (data: IUserReg) => {
-  const existingGmail = await prisma.user.findUnique({
+  const existingUser = await prisma.user.findUnique({
     where: {
       email: data.email,
     },
   });
 
-  if (existingGmail) {
-    throw new Error("User Already Created");
+  if (existingUser) {
+    throw new AppError("Email already exists", 409);
   }
 
   if (!data.name) {
-    throw new Error("Please Enter Your Name");
+    throw new AppError("Name is required", 400);
   }
   if (!data.email) {
-    throw new Error("Please Enter Your Email");
+    throw new AppError("Email is required", 400);
   }
   if (!data.imageUrl) {
-    throw new Error("Please Import Your Image");
+    throw new AppError("Image is required", 400);
   }
 
   // Bcrypt Password
@@ -46,19 +47,21 @@ const userLogin = async (data: IUserLog) => {
   });
 
   if (!data.email) {
-    throw new Error("Enter your Email");
+    throw new AppError("Email is required", 400);
   }
 
   if (!data.password) {
-    throw new Error("Enter your Password");
+    throw new AppError("Password is required", 400);
   }
 
   if (!user) {
-    throw new Error("UnAthorized");
+    throw new AppError("Unauthorized", 401);
   }
 
   // Chack Valid Password
   const isValidPassword = await comparePassword(data.password, user.password);
+
+  // Created Token
 };
 
 export const authService = {
